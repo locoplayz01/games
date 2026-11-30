@@ -6,127 +6,9 @@
     <title>Dev Loco // Game Hub</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #050505; --text: #ffffff; --muted: #888888;
-            --accent: #d4af37; --accent-rgb: 212, 175, 55;
-            --glass: rgba(10, 10, 10, 0.6); --border: rgba(255, 255, 255, 0.15); --hover: rgba(255, 255, 255, 0.1);
-            --serif: 'Playfair Display', serif; --sans: 'Inter', sans-serif; --mono: 'Fira Code', monospace;
-            --img-filter: grayscale(20%) brightness(0.8);
-            --bg-img: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2000&auto=format&fit=crop');
-        }
-        [data-theme="tokyo"] { --bg: #0a0005; --muted: #ff8fb8; --accent: #ff007f; --accent-rgb: 255, 0, 127; --border: rgba(255, 0, 127, 0.3); --img-filter: sepia(30%) hue-rotate(300deg); --bg-img: url('https://images.unsplash.com/photo-1574169208507-84376144848b?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="retro"] { --bg: #000814; --muted: #4dd0e1; --accent: #00f0ff; --accent-rgb: 0, 240, 255; --border: rgba(0, 240, 255, 0.3); --img-filter: sepia(100%) hue-rotate(160deg) saturate(200%); --bg-img: url('https://images.unsplash.com/photo-1518655048521-f130df041f66?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="sakura"] { --bg: #1a0b12; --muted: #ffb7c5; --accent: #ff69b4; --accent-rgb: 255, 105, 180; --border: rgba(255, 105, 180, 0.3); --img-filter: sepia(50%) hue-rotate(300deg); --bg-img: url('https://images.unsplash.com/photo-1522383225653-ed111181a951?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="akira"] { --bg: #0a0000; --muted: #ff4d4d; --accent: #ff0000; --accent-rgb: 255, 0, 0; --border: rgba(255, 0, 0, 0.4); --img-filter: grayscale(100%) sepia(100%) hue-rotate(330deg); --bg-img: url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="ghibli"] { --bg: #05140b; --muted: #80cfa9; --accent: #4ade80; --accent-rgb: 74, 222, 128; --border: rgba(74, 222, 128, 0.3); --img-filter: sepia(40%) hue-rotate(80deg); --bg-img: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2000&auto=format&fit=crop'); }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; height: 100vh; }
-        
-        /* Clear Background Image + Animated Canvas Overlay */
-        .bg-img-layer { position: fixed; inset: 0; background-image: var(--bg-img); background-size: cover; background-position: center; z-index: -2; opacity: 0.6; transition: background-image 0.5s ease; }
-        .bg-overlay { position: fixed; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.2), var(--bg)); z-index: -1; }
-        #nebula-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.7; }
-        .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-        .nav { position: fixed; top: 0; width: 100%; padding: 1.2rem 3rem; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
-        .nav-links { display: flex; gap: 2rem; background: var(--glass); backdrop-filter: blur(20px); padding: 0.8rem 2rem; border-radius: 50px; border: 1px solid var(--border); cursor: pointer; }
-        .nav-links span { color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color 0.3s; }
-        .nav-links span:hover, .nav-links span.active { color: var(--text); }
-
-        /* Music Player */
-        .player-wrapper { position: relative; }
-        .music-player { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 1.2rem; border-radius: 50px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(20px); cursor: pointer; width: 250px; height: 44px; overflow: hidden; transition: all 0.3s; }
-        .music-player.expanded { position: absolute; top: 0; right: 0; width: 340px; height: auto; padding: 1.5rem; flex-direction: column; border-radius: 16px; border-color: var(--accent); box-shadow: 0 15px 50px rgba(0,0,0,0.8); cursor: default; z-index: 101; }
-        .player-compact { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-        .player-expanded { display: none; width: 100%; flex-direction: column; gap: 1rem; margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-        .music-player.expanded .player-expanded { display: flex; }
-        .track-info { display: flex; flex-direction: column; flex: 1; }
-        .track-name { font-size: 0.85rem; font-weight: 600; }
-        .track-artist { font-size: 0.7rem; color: var(--muted); }
-        .ctrl-btn { background: none; border: none; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .controls-center { display: flex; gap: 1.5rem; align-items: center; justify-content: center; }
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 14px; width: 14px; border-radius: 50%; background: var(--accent); cursor: pointer; margin-top: -5px; }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: var(--border); border-radius: 2px; }
-
-        /* Views */
-        .view { position: absolute; inset: 0; padding: 8rem 4rem 4rem; display: none; flex-direction: column; overflow-y: auto; z-index: 10; }
-        .view.active { display: flex; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .title-group { margin-bottom: 3rem; }
-        .subtitle { font-size: 0.8rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 1rem; font-weight: 600; }
-        .title-group h1 { font-family: var(--serif); font-size: 4.5rem; font-weight: 400; }
-        .title-group h1 span { font-style: italic; color: var(--accent); }
-        
-        /* Changed to 2 columns since we removed 2DM */
-        .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; max-width: 1000px; margin: 0 auto; width: 100%; }
-        .glass-card { background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(20px); border-radius: 16px; padding: 3rem 2rem; cursor: pointer; transition: 0.3s; }
-        .glass-card:hover { transform: translateY(-5px); border-color: var(--accent); }
-        .glass-card h2 { font-family: var(--serif); font-size: 2rem; margin-bottom: 0.5rem; }
-        .glass-card .count { color: var(--accent); font-weight: 600; margin-bottom: 1rem; display: block; }
-        .glass-card p { color: var(--muted); line-height: 1.6; }
-
-        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
-        .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--glass); border: 1px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 50px; color: var(--text); cursor: pointer; }
-        .back-btn:hover { border-color: var(--accent); }
-        
-        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
-        .game-card { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; height: 170px; position: relative; }
-        .game-card:hover { border-color: var(--accent); transform: translateY(-5px); }
-        .game-card img { width: 100%; height: 100%; object-fit: cover; filter: var(--img-filter); }
-        .game-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.95), transparent); display: flex; flex-direction: column; justify-content: flex-end; padding: 1.2rem; }
-        .game-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
-        .game-tag { font-size: 0.65rem; color: var(--accent); text-transform: uppercase; }
-
-        /* Player View - FIXED EXIT BUTTON NOT OVERLAPPING */
-        #view-player { padding: 0; display: flex; flex-direction: column; height: 100vh; }
-        .player-header { padding: 1rem 2rem; background: var(--glass); border-bottom: 1px solid var(--border); display: flex; align-items: center; }
-        #game-frame { flex: 1; width: 100%; border: none; background: var(--bg); display: block; }
-
-        /* Dev View */
-        #view-dev { align-items: center; justify-content: center; }
-        .dev-profile { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
-        .dev-avatar { width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--accent); padding: 4px; object-fit: cover; box-shadow: 0 0 30px var(--accent); margin-bottom: 1rem; background: #222; }
-        .dev-title { font-family: var(--serif); font-size: 3rem; font-weight: 400; }
-        .dev-title span { font-style: italic; color: var(--accent); }
-        
-        .dev-terminal { background: #050505; border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 650px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); overflow: hidden; animation: floatBox 4s ease-in-out infinite; }
-        @keyframes floatBox { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
-        
-        .term-header { background: #151515; padding: 0.8rem 1rem; font-size: 0.8rem; color: var(--muted); display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); }
-        .term-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; }
-        .term-dot:nth-child(2) { background: #ffbd2e; }
-        .term-dot:nth-child(3) { background: #27c93f; }
-        .term-body { padding: 2rem; font-family: var(--mono); font-size: 0.95rem; line-height: 2; color: #e0e0e0; }
-        .term-key { color: var(--accent); font-weight: bold; }
-        .term-val { color: #fff; }
-
-        /* Settings */
-        #view-settings { align-items: center; padding-top: 8rem; }
-        .settings-box { background: var(--glass); border: 1px solid var(--border); padding: 3rem; border-radius: 20px; width: 100%; max-width: 650px; }
-        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 1rem; }
-        .theme-toggles { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-        .theme-btn { padding: 0.6rem 1.2rem; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px; cursor: pointer; }
-        .theme-btn.active { border-color: var(--accent); background: var(--hover); color: var(--accent); }
-
-        @media (max-width: 1024px) {
-            .nav { padding: 1rem; flex-direction: column; gap: 1rem; }
-            .nav-links { display: none; }
-            .view { padding: 6rem 1rem 1rem; }
-            .category-grid { grid-template-columns: 1fr; }
-            .music-player { width: 100%; max-width: 100%; }
-            .music-player.expanded { width: 100%; right: 0; }
-            .title-group h1 { font-size: 3rem; }
-            .settings-box { padding: 1.5rem; }
-            .player-header { padding: 0.8rem 1rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Background Layers -->
     <div class="bg-img-layer"></div>
     <div class="bg-overlay"></div>
     <canvas id="nebula-canvas"></canvas>
@@ -188,7 +70,6 @@
         <div class="game-grid" id="game-grid"></div>
     </section>
 
-    <!-- FIXED PLAYER VIEW -->
     <section id="view-player" class="view">
         <div class="player-header">
             <button class="back-btn" onclick="showView('category')">
@@ -196,13 +77,12 @@
                 Exit Game
             </button>
         </div>
-        <iframe id="game-frame" src="" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+        <iframe id="game-frame" src="" sandbox="allow-scripts allow-same-origin"></iframe>
     </section>
 
     <section id="view-dev" class="view">
         <div class="dev-profile">
-            <!-- Fixed PFP URL -->
-            <img src="https://i.pinimg.com/736x/8b/98/d0/8b98d0ff89464be1b1ff62a58a1f673a.jpg" alt="Mickey" class="dev-avatar">
+            <img src="https://i.pinimg.com/736x/8a/44/ba/8a44ba2c81bb6c7d1e0c5f0d30d65f4b.jpg" alt="Mickey" class="dev-avatar">
             <h1 class="dev-title">dev <span>loco.</span></h1>
         </div>
         
@@ -237,104 +117,6 @@
         </div>
     </section>
 
-    <script>
-        function showView(viewId) {
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById(`view-${viewId}`).classList.add('active');
-            document.querySelectorAll('.nav-links span').forEach(a => a.classList.remove('active'));
-            if(document.getElementById(`nav-${viewId}`)) document.getElementById(`nav-${viewId}`).classList.add('active');
-            if (viewId !== 'player') document.getElementById('game-frame').src = ""; 
-        }
-
-        const gamesDB = { '3d': [], '2d': [] };
-        const imgs = [
-            "https://images.unsplash.com/photo-1533713692156-f70938dc0d54?w=400", 
-            "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400", 
-            "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400",
-            "https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=400",
-            "https://images.unsplash.com/photo-1551103782-8ab07afd45c1?w=400"
-        ];
-
-        const gameNames3D = ["Aim Trainer", "Simple Minecraft", "Shot a Ball", "Catch the Fish", "Make a House"];
-        const paths3D = ["aim", "minecraft", "shot", "fish", "house"];
-        
-        const gameNames2D = ["Snake", "Breakout", "Flappy", "Pong", "Space Shooter"];
-        const paths2D = ["snake", "breakout", "flappy", "pong", "shooter"];
-
-        for(let i=0; i<5; i++) {
-            gamesDB['3d'].push({ title: gameNames3D[i], tag: "3D Game", img: imgs[i], path: `3d_games/${paths3D[i]}.html` });
-            gamesDB['2d'].push({ title: gameNames2D[i], tag: "2D Game", img: imgs[i], path: `2d_games/${paths2D[i]}.html` });
-        }
-
-        function loadCategory(cat) {
-            const grid = document.getElementById('game-grid');
-            const title = document.getElementById('category-title');
-            title.innerText = cat === '3d' ? "3D Worlds" : "2D Classics";
-            grid.innerHTML = "";
-            
-            gamesDB[cat].forEach(game => {
-                const card = document.createElement('div');
-                card.className = 'game-card';
-                card.innerHTML = `
-                    <img src="${game.img}" loading="lazy">
-                    <div class="game-overlay">
-                        <div class="game-title">${game.title}</div>
-                        <div class="game-tag">${game.tag}</div>
-                    </div>
-                `;
-                card.onclick = () => launchGame(game.path);
-                grid.appendChild(card);
-            });
-            showView('category');
-        }
-
-        function launchGame(path) {
-            document.getElementById('game-frame').src = path;
-            showView('player');
-        }
-
-        function setTheme(theme, btn) {
-            document.documentElement.setAttribute('data-theme', theme);
-            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        }
-
-        // Nebula Canvas
-        const canvas = document.getElementById('nebula-canvas');
-        const ctx = canvas.getContext('2d');
-        let w, h, particles = [];
-        function resize() { w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
-        window.addEventListener('resize', resize); resize();
-        class Particle {
-            constructor() { this.x=Math.random()*w; this.y=Math.random()*h; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.size=Math.random()*80+20; this.alpha=Math.random()*0.2+0.05; }
-            update() { this.x+=this.vx; this.y+=this.vy; if(this.x<-this.size)this.x=w+this.size; if(this.x>w+this.size)this.x=-this.size; if(this.y<-this.size)this.y=h+this.size; if(this.y>h+this.size)this.y=-this.size; }
-            draw() { const rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim(); const grad=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size); grad.addColorStop(0,`rgba(${rgb}, ${this.alpha})`); grad.addColorStop(1,'transparent'); ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
-        }
-        for(let i=0; i<30; i++) particles.push(new Particle());
-        function animate() { ctx.clearRect(0,0,w,h); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animate); }
-        animate();
-
-        // Audio Player
-        const audio = document.getElementById('bg-audio');
-        const player = document.getElementById('music-player');
-        const playBtns = [document.getElementById('play-btn'), document.getElementById('play-btn-exp')];
-        const minimizeBtn = document.getElementById('minimize-btn');
-        let isPlaying = false, playerTimeout;
-
-        const playIcon = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
-        const pauseIcon = `<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
-
-        function togglePlay() {
-            if (isPlaying) { audio.pause(); playBtns.forEach(b => b.innerHTML = playIcon); } 
-            else { audio.play().catch(e => console.log("Audio blocked")); playBtns.forEach(b => b.innerHTML = pauseIcon); }
-            isPlaying = !isPlaying;
-        }
-        playBtns.forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); }));
-
-        player.addEventListener('mouseenter', () => { clearTimeout(playerTimeout); player.classList.add('expanded'); });
-        player.addEventListener('mouseleave', () => { playerTimeout = setTimeout(() => player.classList.remove('expanded'), 20000); });
-        player.addEventListener('click', () => { if(!player.classList.contains('expanded')) { player.classList.add('expanded'); playerTimeout = setTimeout(() => player.classList.remove('expanded'), 20000); } });
-        minimizeBtn.addEventListener('click', (e) => { e.stopPropagation(); player.classList.remove('expanded'); clearTimeout(playerTimeout); });
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
