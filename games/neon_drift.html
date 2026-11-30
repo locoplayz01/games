@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"><style>
+body{margin:0;background:#050505;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;}
+canvas{box-shadow:0 0 50px rgba(0,255,255,0.2);}
+#ui{position:absolute;top:20px;left:20px;color:#0ff;font-size:24px;font-weight:bold;text-shadow:0 0 10px #0ff;pointer-events:none;}
+</style></head><body>
+<div id="ui">SCORE: <span id="score">0</span></div>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+c.width=600;c.height=800;
+let score=0, speed=10, gameOver=false, shake=0;
+let player={x:300,y:700,w:40,h:80};
+let obstacles=[], particles=[];
+const keys={};
+document.addEventListener('keydown',e=>keys[e.key]=true);
+document.addEventListener('keyup',e=>keys[e.key]=false);
+document.addEventListener('touchmove',e=>{player.x=e.touches[0].clientX - c.getBoundingClientRect().left;},{passive:true});
+
+function spawnObstacle(){
+    obstacles.push({x:Math.random()*500+50, y:-100, w:50, h:100, passed:false});
+}
+
+function createParticles(x,y,color,count){
+    for(let i=0;i<count;i++){
+        particles.push({x:x,y:y,vx:(Math.random()-0.5)*10,vy:(Math.random()-0.5)*10,life:1,color:color});
+    }
+}
+
+function update(){
+    if(gameOver) return;
+    if(shake>0) shake-=1;
+    
+    if(keys['ArrowLeft']||keys['a']) player.x-=8;
+    if(keys['ArrowRight']||keys['d']) player.x+=8;
+    player.x = Math.max(20, Math.min(c.width-20, player.x));
+
+    if(Math.random()<0.02) spawnObstacle();
+
+    obstacles.forEach((o,i)=>{
+        o.y+=speed;
+        if(o.y>c.height+100) obstacles.splice(i,1);
+        if(!o.passed && o.y>player.y){ o.passed=true; score+=10; document.getElementById('score').innerText=score; speed+=0.5; }
+        
+        // Collision
+        if(o.x < player.x+20 && o.x+o.w > player.x-20 && o.y < player.y+40 && o.y+o.h > player.y-40){
+            gameOver=true; shake=20;
+            createParticles(player.x, player.y, '#f00', 50);
+        }
+    });
+
+    particles.forEach((p,i)=>{
+        p.x+=p.vx; p.y+=p.vy; p.life-=0.02;
+        if(p.life<=0) particles.splice(i,1);
+    });
+}
+
+function draw(){
+    x.fillStyle='#050505'; x.fillRect(0,0,c.width,c.height);
+    
+    x.save();
+    if(shake>0) x.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+
+    // Grid
+    x.strokeStyle='rgba(0,255,255,0.1)'; x.lineWidth=2;
+    for(let i=0;i<c.width;i+=50){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,c.height); x.stroke(); }
+    
+    // Obstacles
+    obstacles.forEach(o=>{
+        x.fillStyle='#f0f'; x.shadowBlur=20; x.shadowColor='#f0f';
+        x.fillRect(o.x,o.y,o.w,o.h);
+    });
+
+    // Player
+    if(!gameOver){
+        x.fillStyle='#0ff'; x.shadowBlur=30; x.shadowColor='#0ff';
+        x.beginPath(); x.moveTo(player.x, player.y-40); x.lineTo(player.x-20, player.y+40); x.lineTo(player.x+20, player.y+40); x.fill();
+        // Thruster
+        x.fillStyle='rgba(255,255,255,0.8)';
+        x.beginPath(); x.moveTo(player.x-10, player.y+40); x.lineTo(player.x, player.y+40+Math.random()*30); x.lineTo(player.x+10, player.y+40); x.fill();
+    }
+
+    // Particles
+    particles.forEach(p=>{
+        x.fillStyle=p.color; x.globalAlpha=p.life;
+        x.fillRect(p.x,p.y,4,4);
+    });
+    x.restore();
+    x.globalAlpha=1; x.shadowBlur=0;
+
+    if(gameOver){
+        x.fillStyle='rgba(0,0,0,0.8)'; x.fillRect(0,0,c.width,c.height);
+        x.fillStyle='#f00'; x.font='40px sans-serif'; x.textAlign='center'; x.fillText('CRASHED', c.width/2, c.height/2);
+        x.fillStyle='#fff'; x.font='20px sans-serif'; x.fillText('Tap to Restart', c.width/2, c.height/2+50);
+    }
+}
+
+function loop(){
+    update(); draw();
+    if(!gameOver) requestAnimationFrame(loop);
+}
+
+c.addEventListener('click', ()=>{ if(gameOver) location.reload(); });
+c.addEventListener('touchstart', ()=>{ if(gameOver) location.reload(); });
+loop();
+</script></body></html>

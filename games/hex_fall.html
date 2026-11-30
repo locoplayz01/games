@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"><style>
+body{margin:0;background:#050505;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh;}
+canvas{box-shadow:0 0 30px rgba(255,0,127,0.2);}
+</style></head><body>
+<canvas id="c" width="400" height="800"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const COLS=10, ROWS=20, SIZE=40;
+let board = Array.from({length:ROWS},()=>Array(COLS).fill(0));
+let score=0, gameOver=false;
+let dropCounter=0, dropInterval=500, lastTime=0;
+
+const COLORS = [null, '#0ff', '#f0f', '#ff0', '#0f0', '#f00', '#00f', '#fff'];
+const SHAPES = [
+    [],
+    [[1,1,1,1]], // I
+    [[1,1],[1,1]], // O
+    [[0,1,0],[1,1,1]], // T
+    [[1,0,0],[1,1,1]], // J
+    [[0,0,1],[1,1,1]], // L
+    [[0,1,1],[1,1,0]], // S
+    [[1,1,0],[0,1,1]]  // Z
+];
+
+let piece = { matrix: [], x: 0, y: 0, color: '' };
+
+function newPiece(){
+    const type = Math.floor(Math.random()*7)+1;
+    piece.matrix = SHAPES[type];
+    piece.color = COLORS[type];
+    piece.x = Math.floor(COLS/2) - Math.floor(piece.matrix[0].length/2);
+    piece.y = 0;
+    if(collide()) gameOver=true;
+}
+
+function collide(){
+    for(let y=0;y<piece.matrix.length;y++){
+        for(let x=0;x<piece.matrix[y].length;x++){
+            if(piece.matrix[y][x]!==0){
+                let boardY = y+piece.y, boardX = x+piece.x;
+                if(boardY>=ROWS || boardX<0 || boardX>=COLS || board[boardY][boardX]>0) return true;
+            }
+        }
+    }
+    return false;
+}
+
+function merge(){
+    piece.matrix.forEach((row,y)=>{
+        row.forEach((val,x)=>{
+            if(val!==0) board[y+piece.y][x+piece.x] = piece.color;
+        });
+    });
+    clearLines();
+    newPiece();
+}
+
+function clearLines(){
+    for(let y=ROWS-1;y>=0;y--){
+        if(board[y].every(val=>val>0)){
+            board.splice(y,1);
+            board.unshift(Array(COLS).fill(0));
+            score+=1000; y++;
+        }
+    }
+}
+
+function rotate(){
+    const matrix = piece.matrix;
+    const N = matrix.length;
+    const rotated = matrix[0].map((_, i) => matrix.map(row => row[i]).reverse());
+    const oldMatrix = piece.matrix;
+    piece.matrix = rotated;
+    if(collide()) piece.matrix = oldMatrix;
+}
+
+function playerDrop(){
+    piece.y++;
+    if(collide()){
+        piece.y--;
+        merge();
+    }
+    dropCounter=0;
+}
+
+function playerMove(dir){
+    piece.x+=dir;
+    if(collide()) piece.x-=dir;
+}
+
+document.addEventListener('keydown', e=>{
+    if(gameOver) return;
+    if(e.key==='ArrowLeft') playerMove(-1);
+    if(e.key==='ArrowRight') playerMove(1);
+    if(e.key==='ArrowDown') playerDrop();
+    if(e.key==='ArrowUp') rotate();
+});
+
+// Touch controls
+let touchX=0, touchY=0;
+c.addEventListener('touchstart', e=>{ touchX=e.touches[0].clientX; touchY=e.touches[0].clientY; });
+c.addEventListener('touchend', e=>{
+    let dx=e.changedTouches[0].clientX-touchX;
+    let dy=e.changedTouches[0].clientY-touchY;
+    if(Math.abs(dx)>Math.abs(dy)){
+        if(dx>30) playerMove(1);
+        else if(dx<-30) playerMove(-1);
+    } else {
+        if(dy>30) playerDrop();
+        else if(dy<-30) rotate();
+    }
+});
+
+function draw(){
+    x.fillStyle='#050505'; x.fillRect(0,0,c.width,c.height);
+    
+    // Grid
+    x.strokeStyle='rgba(255,255,255,0.05)'; x.lineWidth=1;
+    for(let i=0;i<=COLS;i++){ x.beginPath(); x.moveTo(i*SIZE,0); x.lineTo(i*SIZE,c.height); x.stroke(); }
+    for(let i=0;i<=ROWS;i++){ x.beginPath(); x.moveTo(0,i*SIZE); x.lineTo(c.width,i*SIZE); x.stroke(); }
+
+    // Board
+    board.forEach((row,y)=>{
+        row.forEach((color,xPos)=>{
+            if(color){
+                x.fillStyle=color; x.shadowBlur=15; x.shadowColor=color;
+                x.fillRect(xPos*SIZE+1, y*SIZE+1, SIZE-2, SIZE-2);
+                x.shadowBlur=0;
+            }
+        });
+    });
+
+    // Piece
+    piece.matrix.forEach((row,y)=>{
+        row.forEach((val,xPos)=>{
+            if(val){
+                x.fillStyle=piece.color; x.shadowBlur=20; x.shadowColor=piece.color;
+                x.fillRect((xPos+piece.x)*SIZE+1, (y+piece.y)*SIZE+1, SIZE-2, SIZE-2);
+                x.shadowBlur=0;
+            }
+        });
+    });
+
+    x.fillStyle='#fff'; x.font='24px sans-serif';
+    x.fillText('SCORE: '+score, 10, 30);
+
+    if(gameOver){
+        x.fillStyle='rgba(0,0,0,0.8)'; x.fillRect(0,0,c.width,c.height);
+        x.fillStyle='#f00'; x.font='40px sans-serif'; x.textAlign='center'; x.fillText('GAME OVER', c.width/2, c.height/2);
+        x.fillStyle='#fff'; x.font='20px sans-serif'; x.fillText('Click to Restart', c.width/2, c.height/2+50);
+    }
+}
+
+c.addEventListener('click', ()=>{ if(gameOver) location.reload(); });
+
+function update(time=0){
+    if(gameOver) return;
+    const deltaTime = time - lastTime;
+    lastTime = time;
+    dropCounter += deltaTime;
+    if(dropCounter > dropInterval) playerDrop();
+    draw();
+    requestAnimationFrame(update);
+}
+
+newPiece();
+update();
+</script></body></html>

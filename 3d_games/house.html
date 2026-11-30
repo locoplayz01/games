@@ -1,9 +1,0 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden;}#hud{position:absolute;top:20px;left:20px;color:#fff;font-family:sans-serif;}</style></head><body><div id="hud">Tap to place blocks</div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);camera.position.set(0,10,15);camera.lookAt(0,0,0);
-const blocks=[],g=new THREE.BoxGeometry(1,1,1);
-const plane=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({color:0x222222,side:THREE.DoubleSide}));plane.rotation.x=-Math.PI/2;scene.add(plane);
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-function place(e){const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;mouse.x=(x/innerWidth)*2-1;mouse.y=-(y/innerHeight)*2+1;ray.setFromCamera(mouse,camera);const i=ray.intersectObjects([plane,...blocks]);if(i.length){const p=i[0].point.clone().add(i[0].face.normal);const b=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}));b.position.set(Math.round(p.x),Math.round(p.y),Math.round(p.z));scene.add(b);blocks.push(b);}}
-addEventListener('mousedown',place);addEventListener('touchstart',place,{passive:true});
-(function a(){requestAnimationFrame(a);renderer.render(scene,camera);})();
-</script></body></html>

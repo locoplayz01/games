@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden;background:#111;}#hud{position:absolute;top:20px;left:20px;color:#fff;font-family:sans-serif;font-size:20px;pointer-events:none;}</style></head><body><div id="hud">Score: <span id="s">0</span><br><small style="font-size:12px;color:#aaa;">Tap to shoot</small></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);camera.position.z=5;let score=0;
-const targets=[];function spawn(){const g=new THREE.BoxGeometry(1,1,1),m=new THREE.MeshBasicMaterial({color:0x00ff00}),t=new THREE.Mesh(g,m);t.position.set((Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*2);scene.add(t);targets.push(t);}for(let i=0;i<5;i++)spawn();
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-function shoot(e){const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;mouse.x=(x/innerWidth)*2-1;mouse.y=-(y/innerHeight)*2+1;ray.setFromCamera(mouse,camera);const i=ray.intersectObjects(targets);if(i.length){scene.remove(i[0].object);targets.splice(targets.indexOf(i[0].object),1);spawn();score++;document.getElementById('s').innerText=score;}}
-addEventListener('mousedown',shoot);addEventListener('touchstart',shoot,{passive:true});
-(function a(){requestAnimationFrame(a);targets.forEach(t=>t.rotation.x+=0.01);renderer.render(scene,camera);})();
-</script></body></html>

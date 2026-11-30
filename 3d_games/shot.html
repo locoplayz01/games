@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden;}#hud{position:absolute;top:20px;left:20px;color:#fff;font-family:sans-serif;}</style></head><body><div id="hud">Tap to shoot ball</div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);camera.position.z=10;
-const ball=new THREE.Mesh(new THREE.SphereGeometry(1,32,32),new THREE.MeshBasicMaterial({color:0xff0000}));scene.add(ball);
-const target=new THREE.Mesh(new THREE.BoxGeometry(3,3,1),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}));target.position.set(0,0,-5);scene.add(target);
-let vy=0;function shoot(){vy=0.5;}
-addEventListener('mousedown',shoot);addEventListener('touchstart',shoot,{passive:true});
-(function a(){requestAnimationFrame(a);ball.position.y+=vy;vy-=0.02;if(ball.position.y<-3)ball.position.y=-3,vy=0;if(ball.position.y>3)ball.position.y=3,vy=-0.5;renderer.render(scene,camera);})();
-</script></body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"><style>
+body{margin:0;background:#050505;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh;}
+canvas{border:1px solid #333;}
+#ui{position:absolute;top:10px;color:#0f0;font-family:monospace;font-size:20px;pointer-events:none;width:100%;text-align:center;text-shadow:0 0 10px #0f0;}
+</style></head><body>
+<div id="ui">SCORE: <span id="score">0</span></div>
+<canvas id="c" width="500" height="700"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let score=0, gameOver=false, shake=0;
+let player={x:250, y:600};
+let bullets=[], enemies=[], particles=[];
+let keys={};
+document.addEventListener('keydown',e=>keys[e.key]=true);
+document.addEventListener('keyup',e=>keys[e.key]=false);
+document.addEventListener('touchmove',e=>{player.x=e.touches[0].clientX - c.getBoundingClientRect().left;},{passive:true});
+
+function shoot(){
+    if(gameOver) return;
+    bullets.push({x:player.x, y:player.y-20, vy:-12});
+    particles.push({x:player.x, y:player.y-20, vx:0, vy:5, life:1, color:'#ff0'});
+}
+
+function spawnEnemy(){
+    enemies.push({x:Math.random()*450+25, y:-30, vx:(Math.random()-0.5)*2, vy:2+Math.random()*2, hp:2});
+}
+
+function explode(x,y,color){
+    for(let i=0;i<15;i++){
+        particles.push({x:x,y:y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8,life:1,color:color});
+    }
+}
+
+function update(){
+    if(gameOver) return;
+    if(shake>0) shake-=1;
+
+    if(keys['ArrowLeft']||keys['a']) player.x-=7;
+    if(keys['ArrowRight']||keys['d']) player.x+=7;
+    if(keys[' '] && Math.random()<0.3) shoot();
+    player.x = Math.max(20, Math.min(c.width-20, player.x));
+
+    if(Math.random()<0.03) spawnEnemy();
+
+    bullets.forEach((b,i)=>{ b.y+=b.vy; if(b.y<0) bullets.splice(i,1); });
+    
+    enemies.forEach((e,i)=>{
+        e.x+=e.vx; e.y+=e.vy;
+        if(e.x<20||e.x>c.width-20) e.vx*=-1;
+        
+        bullets.forEach((b,j)=>{
+            if(Math.hypot(e.x-b.x, e.y-b.y)<20){
+                e.hp--; bullets.splice(j,1); explode(b.x,b.y,'#fff');
+                if(e.hp<=0){ enemies.splice(i,1); score+=100; document.getElementById('score').innerText=score; explode(e.x,e.y,'#f0f'); }
+            }
+        });
+
+        if(Math.hypot(e.x-player.x, e.y-player.y)<30){
+            gameOver=true; shake=20; explode(player.x,player.y,'#0ff');
+        }
+    });
+
+    particles.forEach((p,i)=>{ p.x+=p.vx; p.y+=p.vy; p.life-=0.03; if(p.life<=0) particles.splice(i,1); });
+}
+
+function draw(){
+    x.fillStyle='#050505'; x.fillRect(0,0,c.width,c.height);
+    x.save();
+    if(shake>0) x.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+
+    // Player
+    if(!gameOver){
+        x.fillStyle='#0ff'; x.shadowBlur=20; x.shadowColor='#0ff';
+        x.beginPath(); x.moveTo(player.x, player.y-20); x.lineTo(player.x-20, player.y+20); x.lineTo(player.x+20, player.y+20); x.fill();
+    }
+
+    // Bullets
+    x.fillStyle='#ff0'; x.shadowBlur=10; x.shadowColor='#ff0';
+    bullets.forEach(b=>x.fillRect(b.x-2,b.y-10,4,15));
+
+    // Enemies
+    x.fillStyle='#f0f'; x.shadowBlur=15; x.shadowColor='#f0f';
+    enemies.forEach(e=>{
+        x.beginPath(); x.moveTo(e.x, e.y+15); x.lineTo(e.x-15, e.y-15); x.lineTo(e.x+15, e.y-15); x.fill();
+    });
+
+    // Particles
+    particles.forEach(p=>{
+        x.fillStyle=p.color; x.globalAlpha=p.life;
+        x.fillRect(p.x,p.y,4,4);
+    });
+    
+    x.restore(); x.globalAlpha=1; x.shadowBlur=0;
+
+    if(gameOver){
+        x.fillStyle='rgba(0,0,0,0.8)'; x.fillRect(0,0,c.width,c.height);
+        x.fillStyle='#f00'; x.font='40px monospace'; x.textAlign='center'; x.fillText('GAME OVER', c.width/2, c.height/2);
+        x.fillStyle='#fff'; x.font='20px monospace'; x.fillText('Click to Restart', c.width/2, c.height/2+50);
+    }
+}
+
+function loop(){ update(); draw(); if(!gameOver) requestAnimationFrame(loop); }
+c.addEventListener('mousedown', ()=>{ if(gameOver) location.reload(); else shoot(); });
+c.addEventListener('touchstart', ()=>{ if(gameOver) location.reload(); else shoot(); });
+loop();
+</script></body></html>

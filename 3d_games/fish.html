@@ -1,9 +1,0 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden;}#hud{position:absolute;top:20px;left:20px;color:#fff;font-family:sans-serif;}</style></head><body><div id="hud">Score: <span id="s">0</span><br><small>Tap fish to catch</small></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);camera.position.z=15;let score=0;
-const fish=[];const g=new THREE.ConeGeometry(1,2,4);
-for(let i=0;i<5;i++){const m=new THREE.MeshBasicMaterial({color:0xffa500}),f=new THREE.Mesh(g,m);f.position.set((Math.random()-.5)*10,(Math.random()-.5)*10,0);f.rotation.z=Math.PI/2;scene.add(f);fish.push(f);}
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-function catchFish(e){const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;mouse.x=(x/innerWidth)*2-1;mouse.y=-(y/innerHeight)*2+1;ray.setFromCamera(mouse,camera);const i=ray.intersectObjects(fish);if(i.length){const f=i[0].object;scene.remove(f);fish.splice(fish.indexOf(f),1);const m=new THREE.MeshBasicMaterial({color:0xffa500}),nf=new THREE.Mesh(g,m);nf.position.set((Math.random()-.5)*10,(Math.random()-.5)*10,0);nf.rotation.z=Math.PI/2;scene.add(nf);fish.push(nf);score++;document.getElementById('s').innerText=score;}}
-addEventListener('mousedown',catchFish);addEventListener('touchstart',catchFish,{passive:true});
-(function a(){requestAnimationFrame(a);fish.forEach(f=>{f.position.x+=0.05;if(f.position.x>10)f.position.x=-10;});renderer.render(scene,camera);})();
-</script></body></html>

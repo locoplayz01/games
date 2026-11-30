@@ -273,19 +273,17 @@
         }
 
         const gamesDB = { '3d': [], '2d': [] };
-        const imgs = [
-            "assets/thumbnails/game_1.jpg", 
-            "assets/thumbnails/game_2.jpg", 
-            "assets/thumbnails/game_3.jpg",
-            "assets/thumbnails/game_4.jpg",
-            "assets/thumbnails/game_5.jpg"
-        ];
+const imgs = [
+    "assets/thumbnails/game_1.jpg", 
+    "assets/thumbnails/game_2.jpg", 
+    "assets/thumbnails/game_3.jpg"
+];
 
-        const gameNames3D = ["Aim Trainer", "Simple Minecraft", "Shot a Ball", "Catch the Fish", "Make a House"];
-        const paths3D = ["aim", "minecraft", "shot", "fish", "house"];
+// Real games pointing to the /games/ folder
+gamesDB['3d'].push({ title: "Neon Drift", tag: "3D Racer", img: imgs[0], path: `games/neon_drift.html` });
+gamesDB['3d'].push({ title: "Cyber Strike", tag: "3D Shooter", img: imgs[1], path: `games/cyber_strike.html` });
 
-        const gameNames2D = ["Snake", "Breakout", "Flappy", "Pong", "Space Shooter"];
-        const paths2D = ["snake", "breakout", "flappy", "pong", "shooter"];
+gamesDB['2d'].push({ title: "Hex Fall", tag: "2D Puzzle", img: imgs[2], path: `games/hex_fall.html` });
 
         for(let i=0; i<5; i++) {
             gamesDB['3d'].push({ title: gameNames3D[i], tag: "3D Game", img: imgs[i], path: `3d_games/${paths3D[i]}.html` });
