@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden;}#hud{position:absolute;top:20px;left:20px;color:#fff;font-family:sans-serif;font-size:16px;pointer-events:none;}</style></head><body><div id="hud">Tap blocks to build</div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+camera.position.set(10,10,10);camera.lookAt(0,0,0);
+const blocks=[];const g=new THREE.BoxGeometry(1,1,1);
+for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const m=new THREE.MeshBasicMaterial({color:0x00ff00,wireframe:true});const b=new THREE.Mesh(g,m);b.position.set(x,0,z);scene.add(b);blocks.push(b);}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function click(e){const x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;mouse.x=(x/innerWidth)*2-1;mouse.y=-(y/innerHeight)*2+1;ray.setFromCamera(mouse,camera);const i=ray.intersectObjects(blocks);if(i.length){const p=i[0].point.clone().add(i[0].face.normal);const m=new THREE.MeshBasicMaterial({color:Math.random()*0xffffff,wireframe:true});const b=new THREE.Mesh(g,m);b.position.set(Math.round(p.x),Math.round(p.y),Math.round(p.z));scene.add(b);blocks.push(b);}}
+addEventListener('mousedown',click);addEventListener('touchstart',click,{passive:true});
+(function a(){requestAnimationFrame(a);renderer.render(scene,camera);})();
+</script></body></html>
