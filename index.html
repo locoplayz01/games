@@ -10,24 +10,38 @@
         :root {
             --bg: #050505; --text: #ffffff; --muted: #888888;
             --accent: #d4af37; --accent-rgb: 212, 175, 55;
-            --glass: rgba(10, 10, 10, 0.6); --border: rgba(255, 255, 255, 0.15); --hover: rgba(255, 255, 255, 0.1);
+            --glass: rgba(10, 10, 10, 0.5); --border: rgba(255, 255, 255, 0.15); --hover: rgba(255, 255, 255, 0.1);
             --serif: 'Playfair Display', serif; --sans: 'Inter', sans-serif; --mono: 'Fira Code', monospace;
             --img-filter: grayscale(20%) brightness(0.8);
-            --bg-img: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2000&auto=format&fit=crop');
         }
-        [data-theme="tokyo"] { --bg: #0a0005; --muted: #ff8fb8; --accent: #ff007f; --accent-rgb: 255, 0, 127; --border: rgba(255, 0, 127, 0.3); --img-filter: sepia(30%) hue-rotate(300deg); --bg-img: url('https://images.unsplash.com/photo-1574169208507-84376144848b?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="retro"] { --bg: #000814; --muted: #4dd0e1; --accent: #00f0ff; --accent-rgb: 0, 240, 255; --border: rgba(0, 240, 255, 0.3); --img-filter: sepia(100%) hue-rotate(160deg) saturate(200%); --bg-img: url('https://images.unsplash.com/photo-1518655048521-f130df041f66?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="sakura"] { --bg: #1a0b12; --muted: #ffb7c5; --accent: #ff69b4; --accent-rgb: 255, 105, 180; --border: rgba(255, 105, 180, 0.3); --img-filter: sepia(50%) hue-rotate(300deg); --bg-img: url('https://images.unsplash.com/photo-1522383225653-ed111181a951?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="akira"] { --bg: #0a0000; --muted: #ff4d4d; --accent: #ff0000; --accent-rgb: 255, 0, 0; --border: rgba(255, 0, 0, 0.4); --img-filter: grayscale(100%) sepia(100%) hue-rotate(330deg); --bg-img: url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=2000&auto=format&fit=crop'); }
-        [data-theme="ghibli"] { --bg: #05140b; --muted: #80cfa9; --accent: #4ade80; --accent-rgb: 74, 222, 128; --border: rgba(74, 222, 128, 0.3); --img-filter: sepia(40%) hue-rotate(80deg); --bg-img: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2000&auto=format&fit=crop'); }
+        [data-theme="tokyo"] { --bg: #0a0005; --muted: #ff8fb8; --accent: #ff007f; --accent-rgb: 255, 0, 127; --border: rgba(255, 0, 127, 0.3); --img-filter: sepia(30%) hue-rotate(300deg); }
+        [data-theme="retro"] { --bg: #000814; --muted: #4dd0e1; --accent: #00f0ff; --accent-rgb: 0, 240, 255; --border: rgba(0, 240, 255, 0.3); --img-filter: sepia(100%) hue-rotate(160deg) saturate(200%); }
+        [data-theme="sakura"] { --bg: #1a0b12; --muted: #ffb7c5; --accent: #ff69b4; --accent-rgb: 255, 105, 180; --border: rgba(255, 105, 180, 0.3); --img-filter: sepia(50%) hue-rotate(300deg); }
+        [data-theme="akira"] { --bg: #0a0000; --muted: #ff4d4d; --accent: #ff0000; --accent-rgb: 255, 0, 0; --border: rgba(255, 0, 0, 0.4); --img-filter: grayscale(100%) sepia(100%) hue-rotate(330deg); }
+        [data-theme="ghibli"] { --bg: #05140b; --muted: #80cfa9; --accent: #4ade80; --accent-rgb: 74, 222, 128; --border: rgba(74, 222, 128, 0.3); --img-filter: sepia(40%) hue-rotate(80deg); }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg); color: var(--text); font-family: var(--sans); overflow-x: hidden; min-height: 100vh; }
-        
-        /* Background Layers */
-        .bg-img-layer { position: fixed; inset: 0; background-image: var(--bg-img); background-size: cover; background-position: center; z-index: -2; opacity: 0.5; transition: background-image 0.5s ease; }
-        .bg-overlay { position: fixed; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.3), var(--bg)); z-index: -1; }
-        #nebula-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.7; }
+
+        /* Clear Animated Gradient Mesh Background */
+        .bg-mesh {
+            position: fixed; inset: -50%;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(var(--accent-rgb), 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 20% 80%, rgba(var(--accent-rgb), 0.1) 0%, transparent 40%);
+            z-index: -2;
+            animation: rotateMesh 30s linear infinite;
+            opacity: 0.8;
+        }
+        @keyframes rotateMesh {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .bg-overlay { position: fixed; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.1), var(--bg)); z-index: -1; pointer-events: none; }
+        #nebula-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.6; }
         .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
         /* Nav */
@@ -81,7 +95,7 @@
         .game-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
         .game-tag { font-size: 0.65rem; color: var(--accent); text-transform: uppercase; }
 
-        /* Player View - Guaranteed No Overlap */
+        /* Player View */
         #view-player.active { display: flex; flex-direction: column; padding: 0; height: 100vh; }
         .player-header { padding: 1rem 2rem; background: var(--glass); border-bottom: 1px solid var(--border); display: flex; align-items: center; z-index: 100; }
         #game-frame { flex: 1; width: 100%; border: none; background: var(--bg); display: block; }
@@ -89,9 +103,21 @@
         /* Dev View */
         #view-dev { display: none; flex-direction: column; align-items: center; justify-content: center; padding-top: 5rem; }
         #view-dev.active { display: flex; }
-        .dev-logo-pop { font-family: var(--serif); font-size: 6rem; font-weight: 600; display: flex; gap: 1.5rem; margin-bottom: 3rem; animation: popText 2s infinite alternate; }
-        @keyframes popText { 0% { transform: scale(1); text-shadow: 0 0 20px var(--accent); } 100% { transform: scale(1.05); text-shadow: 0 0 80px var(--accent); } }
-        .dev-logo-pop .accent { color: var(--accent); font-style: italic; }
+        
+        /* Mickey PFP */
+        .dev-pfp {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 30px var(--accent);
+            margin-bottom: 1.5rem;
+            animation: floatBox 4s ease-in-out infinite;
+            background: #111;
+        }
+
+        .dev-title { font-family: var(--serif); font-size: 3rem; font-weight: 400; margin-bottom: 3rem; }
+        .dev-title span { font-style: italic; color: var(--accent); }
         
         .dev-terminal { background: #050505; border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 650px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); overflow: hidden; animation: floatBox 4s ease-in-out infinite; }
         @keyframes floatBox { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
@@ -122,12 +148,11 @@
             .title-group h1 { font-size: 3rem; }
             .settings-box { padding: 1.5rem; }
             .player-header { padding: 0.8rem 1rem; }
-            .dev-logo-pop { font-size: 4rem; flex-direction: column; gap: 0; text-align: center; }
         }
     </style>
 </head>
 <body>
-    <div class="bg-img-layer"></div>
+    <div class="bg-mesh"></div>
     <div class="bg-overlay"></div>
     <canvas id="nebula-canvas"></canvas>
 
@@ -202,10 +227,10 @@
     </section>
 
     <section id="view-dev" class="view">
-        <div class="dev-logo-pop">
-            <span>dev</span>
-            <span class="accent">loco.</span>
-        </div>
+        <!-- Kid Mickey Eating Lollipop PFP -->
+        <img src="https://i.pinimg.com/736x/81/c8/e7/81c8e7b7c5b5e8bd2a5d3f7c5b4e3d1b.jpg" alt="Kid Mickey" class="dev-pfp" onerror="this.src='https://i.pinimg.com/736x/8a/44/ba/8a44ba2c81bb6c7d1e0c5f0d30d65f4b.jpg'">
+        
+        <div class="dev-title">dev <span>loco.</span></div>
         
         <div class="dev-terminal">
             <div class="term-header">
@@ -249,11 +274,11 @@
 
         const gamesDB = { '3d': [], '2d': [] };
         const imgs = [
-            "https://images.unsplash.com/photo-1533713692156-f70938dc0d54?w=400", 
-            "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400", 
-            "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400",
-            "https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=400",
-            "https://images.unsplash.com/photo-1551103782-8ab07afd45c1?w=400"
+            "assets/thumbnails/game_1.jpg", 
+            "assets/thumbnails/game_2.jpg", 
+            "assets/thumbnails/game_3.jpg",
+            "assets/thumbnails/game_4.jpg",
+            "assets/thumbnails/game_5.jpg"
         ];
 
         const gameNames3D = ["Aim Trainer", "Simple Minecraft", "Shot a Ball", "Catch the Fish", "Make a House"];
